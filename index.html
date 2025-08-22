@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Access Portal</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #000428, #004e92);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            transition: all 0.5s ease;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: clamp(2rem, 5vw, 2.5rem);
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            opacity: 0.8;
+        }
+
+        .form-container {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+            transition: all 0.5s ease;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            font-size: clamp(0.9rem, 3vw, 1rem);
+        }
+
+        .input-group input, 
+        .input-group select, 
+        .input-group textarea {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 16px; /* Prevents zoom on iOS */
+            transition: all 0.3s ease;
+        }
+
+        .input-group input:focus, 
+        .input-group select:focus, 
+        .input-group textarea:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 198, 255, 0.5);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            margin: 25px 0;
+            gap: 10px;
+        }
+
+        .checkbox-container input {
+            width: 20px;
+            height: 20px;
+            margin: 0;
+        }
+
+        .checkbox-container label {
+            font-size: clamp(0.9rem, 3vw, 1rem);
+        }
+
+        button {
+            width: 100%;
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            border: none;
+            padding: 18px;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 114, 255, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 57px;
+        }
+
+        button i {
+            margin-right: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 114, 255, 0.6);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .success {
+            text-align: center;
+            color: #00ffcc;
+            margin-top: 20px;
+            font-weight: 500;
+            padding: 15px;
+            border-radius: 8px;
+            background: rgba(0, 255, 204, 0.1);
+            display: none;
+        }
+
+        .error {
+            color: #ff6b6b;
+            font-size: 14px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .instructions {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+
+        /* Confirmation Modal Styles */
+        .confirmation-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s ease;
+            padding: 20px;
+        }
+
+        .confirmation-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 90%;
+            width: 500px;
+            box-shadow: 0 10px 50px rgba(0, 0, 0, 0.5);
+            transform: scale(0.9);
+            transition: all 0.5s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .confirmation-modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-content h2 {
+            font-size: clamp(1.5rem, 5vw, 2rem);
+            margin-bottom: 20px;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-content p {
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .modal-button {
+            background: linear-gradient(to right, #00c6ff, #0072ff);
+            border: none;
+            padding: 16px 30px;
+            border-radius: 50px;
+            color: #fff;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 114, 255, 0.4);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            min-width: 200px;
+        }
+
+        .modal-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0, 114, 255, 0.6);
+        }
+
+        .countdown {
+            font-size: 1.2rem;
+            margin-top: 20px;
+            font-weight: bold;
+            color: #fdbb2d;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+                min-height: 100vh;
+                display: block;
+            }
+            
+            .container {
+                margin: 0 auto;
+            }
+            
+            .form-container {
+                padding: 20px;
+            }
+            
+            .header {
+                margin-bottom: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .input-group {
+                margin-bottom: 15px;
+            }
+            
+            .input-group input, 
+            .input-group select, 
+            .input-group textarea {
+                padding: 14px;
+            }
+            
+            .modal-content {
+                padding: 25px;
+            }
+            
+            .modal-content h2 {
+                font-size: 1.5rem;
+            }
+            
+            .modal-content p {
+                font-size: 1rem;
+                margin-bottom: 20px;
+            }
+            
+            .modal-button {
+                padding: 14px 25px;
+                font-size: 1rem;
+                min-width: auto;
+                width: 100%;
+            }
+            
+            .countdown {
+                font-size: 1rem;
+            }
+            
+            button {
+                padding: 16px;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .form-container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.6rem;
+            }
+            
+            .modal-content {
+                padding: 20px 15px;
+            }
+            
+            .modal-button {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Prevent zoom on iOS input focus */
+        @media screen and (max-width: 767px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-crown"></i> Elite Access</h1>
+            <p>Join our exclusive network of professionals</p>
+        </div>
+        
+        <div class="form-container">
+            <form id="eliteForm">
+                <div class="input-group">
+                    <label for="name"><i class="fas fa-user"></i> Full Name</label>
+                    <input type="text" id="name" name="name" required>
+                    <div id="nameError" class="error">Please enter your full name</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="email"><i class="fas fa-envelope"></i> Email Address</label>
+                    <input type="email" id="email" name="email" required>
+                    <div id="emailError" class="error">Please enter a valid email address</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="country"><i class="fas fa-globe"></i> Country</label>
+                    <input type="text" id="country" name="country" required>
+                    <div id="countryError" class="error">Please enter your country</div>
+                </div>
+
+                <div class="input-group">
+                    <label for="phone"><i class="fas fa-phone"></i> Phone Number</label>
+                    <input type="tel" id="phone" name="phone">
+                </div>
+
+                <div class="input-group">
+                    <label for="linkedin"><i class="fab fa-linkedin"></i> LinkedIn Profile</label>
+                    <input type="text" id="linkedin" name="linkedin">
+                </div>
+
+                <div class="input-group">
+                    <label for="interest"><i class="fas fa-star"></i> Area of Interest</label>
+                    <input type="text" id="interest" name="interest">
+                </div>
+
+                <div class="input-group">
+                    <label for="reason"><i class="fas fa-question-circle"></i> Why do you want to join our elite network?</label>
+                    <textarea id="reason" name="reason"></textarea>
+                </div>
+
+                <div class="checkbox-container">
+                    <input type="checkbox" id="consent" name="consent" required>
+                    <label for="consent">I agree to the terms and wish to join this elite circle</label>
+                </div>
+                <div id="consentError" class="error">You must agree to the terms</div>
+
+                <button type="submit" id="submitBtn">
+                    <i class="fas fa-lock-open"></i> Request Access
+                </button>
+                
+                <div id="successMessage" class="success">
+                    <i class="fas fa-check-circle"></i> Your details are saved. Welcome to the elite!
+                </div>
+            </form>
+            
+            <div class="instructions">
+                <p>After submission, you'll receive a confirmation email within 24 hours.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="confirmation-modal" id="confirmationModal">
+        <div class="modal-content">
+            <h2><i class="fas fa-check-circle"></i> Welcome to the Elite Circle!</h2>
+            <p>Your request has been processed successfully. You're now part of our exclusive network.</p>
+            <p>You will be redirected to our private Telegram group shortly.</p>
+            <div class="countdown" id="countdown">Redirecting in 5 seconds...</div>
+            <a href="https://t.me/+mIu9KVpBXhw3YWY8" class="modal-button" id="telegramButton">
+                <i class="fab fa-telegram"></i> Join Telegram Group Now
+            </a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('eliteForm');
+            const successMessage = document.getElementById('successMessage');
+            const submitBtn = document.getElementById('submitBtn');
+            const confirmationModal = document.getElementById('confirmationModal');
+            const countdownElement = document.getElementById('countdown');
+            const telegramButton = document.getElementById('telegramButton');
+            
+            // Error divs
+            const nameError = document.getElementById('nameError');
+            const emailError = document.getElementById('emailError');
+            const countryError = document.getElementById('countryError');
+            const consentError = document.getElementById('consentError');
+            
+            // Your Google Apps Script URL
+            const scriptURL = "https://script.google.com/macros/s/AKfycbyweVR6eq2MRjxdxOuSI-ukGrsUQME_JI8j5zP-Uk_zI8Xq8KfO_t0vN89Ob-9UkEQ/exec";
+            
+            // Countdown variables
+            let countdownTime = 5;
+            let countdownInterval;
+            
+            // Validation functions
+            function validateForm() {
+                let isValid = true;
+                
+                // Name validation
+                if (!form.name.value.trim()) {
+                    nameError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    nameError.style.display = 'none';
+                }
+                
+                // Email validation
+                const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (!emailPattern.test(form.email.value)) {
+                    emailError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    emailError.style.display = 'none';
+                }
+                
+                // Country validation
+                if (!form.country.value.trim()) {
+                    countryError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    countryError.style.display = 'none';
+                }
+                
+                // Consent validation
+                if (!form.consent.checked) {
+                    consentError.style.display = 'block';
+                    isValid = false;
+                } else {
+                    consentError.style.display = 'none';
+                }
+                
+                return isValid;
+            }
+            
+            // Function to start the countdown and redirect
+            function startCountdown() {
+                countdownTime = 5;
+                countdownElement.textContent = `Redirecting in ${countdownTime} seconds...`;
+                
+                clearInterval(countdownInterval);
+                countdownInterval = setInterval(() => {
+                    countdownTime--;
+                    
+                    if (countdownTime <= 0) {
+                        clearInterval(countdownInterval);
+                        window.location.href = "https://t.me/+mIu9KVpBXhw3YWY8";
+                    } else {
+                        countdownElement.textContent = `Redirecting in ${countdownTime} seconds...`;
+                    }
+                }, 1000);
+            }
+            
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                // Validate form before submission
+                if (!validateForm()) {
+                    return;
+                }
+                
+                // Change button text to show loading state
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                submitBtn.disabled = true;
+                
+                try {
+                    // Create data object in the format your Google Apps Script expects
+                    const data = {
+                        name: form.name.value,
+                        email: form.email.value,
+                        country: form.country.value,
+                        phone: form.phone.value,
+                        linkedin: form.linkedin.value,
+                        interest: form.interest.value,
+                        reason: form.reason.value,
+                        consent: form.consent.checked ? 'Agreed' : 'Not agreed'
+                    };
+                    
+                    // Send data to Google Apps Script as JSON
+                    const response = await fetch(scriptURL, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'text/plain;charset=utf-8',
+                        },
+                        body: JSON.stringify(data)
+                    });
+                    
+                    const result = await response.text();
+                    
+                    if (result === "Success") {
+                        // Show confirmation modal
+                        confirmationModal.classList.add('active');
+                        
+                        // Start the countdown for automatic redirect
+                        startCountdown();
+                        
+                        // Reset form
+                        form.reset();
+                    } else {
+                        throw new Error('Failed to save data');
+                    }
+                } catch (error) {
+                    alert('Error: ' + error.message + '\n\nPlease check your Google Apps Script configuration.');
+                } finally {
+                    // Reset button state
+                    submitBtn.innerHTML = '<i class="fas fa-lock-open"></i> Request Access';
+                    submitBtn.disabled = false;
+                }
+            });
+            
+            // Real-time validation
+            form.name.addEventListener('input', () => {
+                if (form.name.value.trim()) {
+                    nameError.style.display = 'none';
+                }
+            });
+            
+            form.email.addEventListener('input', () => {
+                const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                if (emailPattern.test(form.email.value)) {
+                    emailError.style.display = 'none';
+                }
+            });
+            
+            form.country.addEventListener('input', () => {
+                if (form.country.value.trim()) {
+                    countryError.style.display = 'none';
+                }
+            });
+            
+            form.consent.addEventListener('change', () => {
+                if (form.consent.checked) {
+                    consentError.style.display = 'none';
+                }
+            });
+            
+            // Handle the Telegram button click
+            telegramButton.addEventListener('click', () => {
+                clearInterval(countdownInterval);
+                window.location.href = "https://t.me/+mIu9KVpBXhw3YWY8";
+            });
+        });
+    </script>
+</body>
+</html>
